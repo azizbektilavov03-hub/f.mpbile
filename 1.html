@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Do'kon Boshqaruvi</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    h1 { color: #4338ca; font-size: 24px; margin-bottom: 4px; }
+    .subtitle { color: #6b7280; font-size: 14px; }
+    .main-layout { display: flex; gap: 16px; }
+    .left-panel { width: 33%; }
+    .right-panel { width: 67%; }
+    .blue-card {
+      background: #3b82f6;
+      border-radius: 16px;
+      padding: 16px;
+      color: white;
+      margin-bottom: 16px;
+    }
+    .blue-card .label { font-size: 14px; opacity: 0.9; }
+    .blue-card .amount { font-size: 24px; font-weight: bold; }
+    .red-card {
+      background: #ef4444;
+      border-radius: 16px;
+      padding: 16px;
+      color: white;
+      margin-bottom: 16px;
+    }
+    .red-card .label { font-size: 14px; opacity: 0.9; }
+    .red-card .amount { font-size: 32px; font-weight: bold; }
+    .sales-list {
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      height: 320px;
+      overflow-y: auto;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    .sales-list h2 { font-size: 16px; color: #374151; margin-bottom: 12px; }
+    .sale-item-small {
+      background: #f9fafb;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    .sale-item-small .name { font-weight: 600; color: #1f2937; }
+    .sale-item-small .product { color: #6b7280; margin-top: 2px; }
+    .sale-item-small .price { color: #16a34a; font-weight: 600; margin-top: 4px; }
+    .sale-item-small .time { color: #9ca3af; font-size: 12px; margin-top: 2px; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .header-row h2 { font-size: 16px; color: #374151; }
+    .add-btn {
+      background: #4f46e5;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .add-btn:hover { background: #4338ca; }
+    .search-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 16px;
+      margin-bottom: 16px;
+      outline: none;
+    }
+    .search-input:focus { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(129,140,248,0.2); }
+    .customers-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .customer-card {
+      background: white;
+      border: 2px solid #f87171;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .customer-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-color: #ef4444; }
+    .customer-card.blocked { border-color: #dc2626; background: #fef2f2; opacity: 0.8; }
+    .customer-card .name { font-weight: 600; color: #1f2937; margin-bottom: 4px; }
+    .customer-card .debt { font-size: 14px; margin-top: 4px; }
+    .customer-card .phone { font-size: 12px; color: #6b7280; margin-top: 4px; }
+    .customer-card .blocked-text { font-size: 12px; color: #dc2626; font-weight: 600; margin-top: 6px; }
+    .debt-red { color: #ef4444; }
+    .debt-green { color: #22c55e; }
+    .telegram-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #0088cc;
+      border: none;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.2s;
+      z-index: 10;
+    }
+    .telegram-btn:hover { transform: scale(1.1); box-shadow: 0 4px 12px rgba(0, 136, 204, 0.4); }
+    .telegram-btn-large {
+      background: #0088cc;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-size: 20px;
+      transition: all 0.2s;
+    }
+    .telegram-btn-large:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(0, 136, 204, 0.4); }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal.active { display: flex; }
+    .modal-content {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 400px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-content h2 { font-size: 20px; color: #1f2937; margin-bottom: 16px; }
+    .modal-content input, .modal-content textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 16px;
+      margin-bottom: 16px;
+      outline: none;
+      font-family: inherit;
+    }
+    .modal-buttons { display: flex; gap: 12px; }
+    .modal-buttons button { flex: 1; padding: 12px; border-radius: 12px; font-size: 16px; cursor: pointer; transition: all 0.2s; }
+    .cancel-btn { background: white; border: 1px solid #e5e7eb; color: #6b7280; }
+    .cancel-btn:hover { background: #f9fafb; }
+    .confirm-btn { background: #4f46e5; border: none; color: white; font-weight: 600; }
+    .confirm-btn:hover { background: #4338ca; }
+    .daftar-page { display: none; }
+    .daftar-page.active { display: block; }
+    .main-page { display: block; }
+    .main-page.hidden { display: none; }
+    .back-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      margin-right: 12px;
+      transition: all 0.2s;
+    }
+    .back-btn:hover { transform: scale(1.1); }
+    .daftar-header { display: flex; align-items: center; justify-content: space-between; }
+    .daftar-title { display: flex; align-items: center; }
+    .debt-card {
+      border-radius: 16px;
+      padding: 20px;
+      color: white;
+      margin-bottom: 16px;
+    }
+    .debt-card.has-debt { background: #ef4444; }
+    .debt-card.no-debt { background: #22c55e; }
+    .debt-card .label { font-size: 14px; opacity: 0.9; }
+    .debt-card .amount { font-size: 28px; font-weight: bold; }
+    .debt-card .info { display: flex; gap: 16px; margin-top: 8px; font-size: 14px; opacity: 0.9; flex-wrap: wrap; }
+    .form-card { background: white; border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    .form-card h2 { font-size: 16px; color: #374151; margin-bottom: 16px; }
+    .form-card input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 16px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .form-card input:focus { border-color: #818cf8; }
+    .row { display: flex; gap: 12px; }
+    .row input { width: 50%; }
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: #4f46e5;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+  
+    .submit-btn:hover { background: #4338ca; }
+    .records-card { background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    .records-card h2 { font-size: 16px; color: #374151; margin-bottom: 16px; }
+    .record-item {
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .record-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .record-product { font-weight: 600; color: #1f2937; }
+    .record-date { font-size: 12px; color: #9ca3af; }
+    .record-actions button { background: none; border: none; cursor: pointer; padding: 4px; transition: all 0.2s; }
+    .record-actions button:hover { transform: scale(1.2); }
+    .record-body { display: flex; justify-content: space-between; align-items: center; }
+    .record-prices { font-size: 14px; }
+    .record-prices p { margin-bottom: 4px; color: #6b7280; }
+    .record-prices span { color: #1f2937; font-weight: 500; }
+    .balance-box { padding: 8px 12px; border-radius: 8px; text-align: right; }
+    .balance-box.negative { background: #fef2f2; color: #dc2626; }
+    .balance-box.positive { background: #f0fdf4; color: #16a34a; }
+    .balance-box .label { font-size: 12px; }
+    .balance-box .amount { font-size: 18px; font-weight: bold; }
+    .empty { text-align: center; color: #9ca3af; padding: 32px; }
+    @media (max-width: 768px) {
+      .main-layout { flex-direction: column; }
+      .left-panel, .right-panel { width: 100%; }
+      .customers-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="mainPage" class="main-page">
+    <div class="container">
+      <div class="card">
+        <h1>🏪 Do'kon Boshqaruvi</h1>
+        <div class="right-panel">
+  <div class="header-row">
+    <h2>👥 Mijozlar</h2>
+    <button class="add-btn" onclick="openAddModal()">+ Yangi mijoz</button>
+  </div>
+  </div>
+
+        <p class="subtitle" id="todayDate"></p>
+      </div>
+      <div class="main-layout">
+        <div class="left-panel">
+          <div class="blue-card">
+            <p class="label">Bugungi savdo</p>
+            <p class="amount" id="todayTotal">0 so'm</p>
+            <p class="label" style="margin-top:8px">To'langan: <span id="todayPaid">0 so'm</span></p>
+          </div>
+          <div class="red-card">
+            <p class="label">Qarzdorlar</p>
+            <p class="amount" id="debtorsCount">0</p>
+            <p class="label" style="margin-top:4px">mijoz</p>
+          </div>
+          <div class="sales-list">
+            <h2>📋 Bugungi savdolar</h2>
+            <div id="todaySalesList"><p class="empty">Bugun savdo yo'q</p></div>
+          </div>
+        </div>
+        <div class="right-panel">
+          <div class="header-row">
+            <h2>👥 Mijozlar</h2>
+            <button class="add-btn" onclick="openAddModal()">+ Yangi mijoz</button>
+          </div>
+          <input type="text" class="search-input" placeholder="🔍 Mijoz qidirish..." id="searchInput" oninput="renderCustomers()">
+          <div class="customers-grid" id="customersGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="daftarPage" class="daftar-page">
+    <div class="container">
+      <div class="card">
+        <div class="daftar-header">
+          <div class="daftar-title">
+            <button class="back-btn" onclick="goBack()">←</button>
+            <div>
+              <h1>📒 <span id="customerNameTitle"></span></h1>
+              <p class="subtitle" id="daftarDate"></p>
+            </div>
+          </div>
+          <button class="telegram-btn-large" onclick="sendReminderFromDaftar()" title="Telegram eslatma">✈️</button>
+        </div>
+      </div>
+      <div id="debtCard" class="debt-card no-debt">
+        <p class="label" id="debtLabel">✅ Balans</p>
+        <p class="amount" id="debtAmount">0 so'm</p>
+        <div class="info" id="debtInfo">
+          <span>Jami: <span id="customerTotal">0 so'm</span></span>
+          <span>To'langan: <span id="customerPaid">0 so'm</span></span>
+        </div>
+      </div>
+      <div class="form-card">
+        <h2 id="formTitle">➕ Yangi yozuv</h2>
+        <input type="text" id="productInput" placeholder="Mahsulot nomi">
+        <div class="row">
+          <input type="number" id="priceInput" placeholder="Narxi (so'm)">
+          <input type="number" id="paidInput" placeholder="Berilgan pul (so'm)">
+        </div>
+        <button class="submit-btn" id="submitBtn" onclick="addSale()">Qo'shish</button>
+      </div>
+      <div class="records-card">
+        <h2>📋 Yozuvlar (<span id="recordsCount">0</span>)</h2>
+        <div id="recordsList"><p class="empty">Hali yozuv yo'q</p></div>
+      </div>
+    </div>
+  </div>
+  <div id="addModal" class="modal">
+    <div class="modal-content">
+      <h2>👤 Yangi mijoz</h2>
+      <input type="text" id="newCustomerInput" placeholder="Mijoz ismi">
+      <input type="tel" id="newCustomerPhone" placeholder="Telefon: +998901234567">
+      <input type="text" id="newCustomerChatId" placeholder="Telegram Chat ID">
+      <p style="font-size: 12px; color: #6b7280; margin-top: -8px; margin-bottom: 16px;">
+        💡 Chat ID olish: Botga /start yuboring
+      </p>
+      <div class="modal-buttons">
+        <button class="cancel-btn" onclick="closeAddModal()">Bekor</button>
+        <button class="confirm-btn" onclick="addCustomer()">Qo'shish</button>
+      </div>
+    </div>
+  </div>
+  <div id="reminderModal" class="modal">
+    <div class="modal-content">
+      <h2>✈️ Telegram eslatma</h2>
+      <p style="margin-bottom: 16px; color: #6b7280;">
+        <strong id="reminderCustomerName"></strong> ga qarz to'lashi haqida eslatma yuboriladi.
+      </p>
+      <div style="background: #f9fafb; padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+        <p style="font-size: 14px; color: #374151; margin-bottom: 4px;">Qarz miqdori:</p>
+        <p style="font-size: 20px; font-weight: bold; color: #ef4444;" id="reminderDebtAmount"></p>
+      </div>
+      <textarea id="reminderMessage" rows="8" style="resize: none;"></textarea>
+      <div class="modal-buttons" style="margin-top: 16px;">
+        <button class="cancel-btn" onclick="closeReminderModal()">Bekor</button>
+        <button class="confirm-btn" onclick="sendReminder()">Yuborish</button>
+      </div>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
